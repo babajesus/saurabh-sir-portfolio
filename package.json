@@ -1,0 +1,16 @@
+{
+  "name": "saurabh-portfolio",
+  "version": "1.0.0",
+  "description": "Saurabh Agarwal's Portfolio with Firebase Authentication",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["portfolio", "firebase", "authentication"],
+  "author": "Saurabh Agarwal",
+  "license": "MIT",
+  "dependencies": {
+    "firebase": "^10.8.0"
+  }
+}

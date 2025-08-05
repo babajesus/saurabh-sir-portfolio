@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - Saurabh Agarwal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics-compat.js"></script>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: #e5e7eb;
+            overflow-x: hidden;
+            background: #0a0a0a;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #334155;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f59e0b;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #f8fafc;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-menu a:hover {
+            color: #f59e0b;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .blog-hero {
+            background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+            padding: 120px 0 80px;
+            text-align: center;
+        }
+
+        .blog-hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #f8fafc;
+        }
+
+        .blog-hero p {
+            font-size: 1.2rem;
+            color: #d1d5db;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sign In Overlay */
+        .signin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 1;
+            visibility: visible;
+            transition: all 0.3s ease;
+        }
+
+        .signin-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .signin-modal {
+            background: #1f2937;
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid #374151;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Close Button */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(156, 163, 175, 0.1);
+            color: #f59e0b;
+            transform: scale(1.1);
+        }
+
+        .signin-modal h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #f8fafc;
+        }
+
+        .signin-modal p {
+            color: #d1d5db;
+            margin-bottom: 2rem;
+        }
+
+        .signin-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #f8fafc;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            background: #374151;
+            color: #f8fafc;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+
+        .signin-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .signin-btn:hover {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            transform: translateY(-2px);
+        }
+
+        /* Google Sign In Button */
+        .google-signin-btn {
+            background: white;
+            color: #333;
+            padding: 12px 24px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .google-signin-btn:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .google-signin-btn img {
+            width: 18px;
+            height: 18px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: #9ca3af;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #374151;
+        }
+
+        .divider span {
+            padding: 0 1rem;
+            font-size: 0.9rem;
+        }
+
+        .signup-link {
+            margin-top: 1rem;
+            color: #d1d5db;
+        }
+
+        .signup-link a {
+            color: #f59e0b;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* User Profile */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #374151;
+            border-radius: 8px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .user-info h3 {
+            color: #f8fafc;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-info p {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .signout-btn {
+            background: #dc2626;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .signout-btn:hover {
+            background: #b91c1c;
+        }
+
+        /* Blog Content */
+        .blog-content {
+            padding: 80px 0;
+            background: #111827;
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .blog-card {
+            background: #1f2937;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid #374151;
+            transition: transform 0.3s ease;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .blog-image img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .blog-card-content {
+            padding: 1.5rem;
+        }
+
+        .blog-card-content h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #f8fafc;
+        }
+
+        .blog-card-content p {
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .blog-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #374151;
+        }
+
+        .blog-date {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .read-more {
+            color: #f59e0b;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .read-more:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        .footer {
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            border-top: 1px solid #334155;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .blog-hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .signin-modal {
+                padding: 2rem;
+                margin: 20px;
+            }
+
+            .blog-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Saurabh Agarwal</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#services">Services</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+                <li><a href="blog.html" class="back-btn">Blog</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Sign In Overlay -->
+    <div class="signin-overlay" id="signinOverlay">
+        <div class="signin-modal">
+            <button class="close-btn" id="closeSignInBtn">&times;</button>
+            <h2>Sign In Required</h2>
+            <p>Please sign in to access our blog content and read the latest articles.</p>
+            
+            <!-- Google Sign In Button -->
+            <button class="google-signin-btn" id="googleSignInBtn">
+                <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google">
+                Continue with Google
+            </button>
+            
+            <div class="divider">
+                <span>or</span>
+            </div>
+            
+            <form class="signin-form" id="signinForm">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="signin-btn">Sign In</button>
+            </form>
+            <div class="signup-link">
+                Don't have an account? <a href="#" id="showSignup">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blog Hero -->
+    <section class="blog-hero">
+        <div class="container">
+            <h1>Latest Blog Posts</h1>
+            <p>Explore our collection of articles on technology, career development, and industry insights.</p>
+            
+            <!-- User Profile (shown when signed in) -->
+            <div id="userProfile" class="user-profile" style="display: none;">
+                <img id="userAvatar" class="user-avatar" src="" alt="User Avatar">
+                <div class="user-info">
+                    <h3 id="userName">User Name</h3>
+                    <p id="userEmail">user@example.com</p>
+                </div>
+                <button class="signout-btn" id="signOutBtn">Sign Out</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog Content -->
+    <section class="blog-content">
+        <div class="container">
+            <div class="blog-grid" id="blogGrid">
+                <!-- Blog posts will be loaded here after sign in -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Saurabh Agarwal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDCj-IHrNgYWfcwPnM6TpdkyaGA9eggKZI",
+            authDomain: "saurabh-sir-2fd78.firebaseapp.com",
+            projectId: "saurabh-sir-2fd78",
+            storageBucket: "saurabh-sir-2fd78.firebasestorage.app",
+            messagingSenderId: "84859582481",
+            appId: "1:84859582481:web:2ace62b55df12d4fc119b0",
+            measurementId: "G-TNMX1G1BQV"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        
+        // Initialize Analytics (optional)
+        if (typeof firebase.analytics !== 'undefined') {
+            const analytics = firebase.analytics();
+        }
+
+        // Sample blog data
+        const blogPosts = [
+            {
+                id: 1,
+                title: "The Future of .NET Development in 2024",
+                excerpt: "Explore the latest trends and innovations in .NET development, including .NET 8 features and upcoming changes.",
+                image: "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                date: "March 15, 2024",
+                category: "Technology"
+            },
+            {
+                id: 2,
+                title: "Mastering Angular: Best Practices for 2024",
+                excerpt: "Learn the essential best practices for Angular development, from component architecture to performance optimization.",
+                image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                date: "March 12, 2024",
+                category: "Frontend"
+            },
+            {
+                id: 3,
+                title: "Career Growth in Tech: A Comprehensive Guide",
+                excerpt: "Discover strategies for advancing your career in technology, from skill development to networking opportunities.",
+                image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                date: "March 10, 2024",
+                category: "Career"
+            },
+            {
+                id: 4,
+                title: "Microservices Architecture: When and How to Use It",
+                excerpt: "Understand when to implement microservices and how to design them effectively for your applications.",
+                image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                date: "March 8, 2024",
+                category: "Architecture"
+            },
+            {
+                id: 5,
+                title: "Interview Preparation: Technical Questions and Answers",
+                excerpt: "Prepare for technical interviews with common questions and detailed answers for various programming languages.",
+                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                date: "March 5, 2024",
+                category: "Interview"
+            },
+            {
+                id: 6,
+                title: "Machine Learning Basics for Developers",
+                excerpt: "An introduction to machine learning concepts and how developers can integrate ML into their applications.",
+                image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                date: "March 3, 2024",
+                category: "Machine Learning"
+            }
+        ];
+
+        // DOM Elements
+        const signinOverlay = document.getElementById('signinOverlay');
+        const signinForm = document.getElementById('signinForm');
+        const blogGrid = document.getElementById('blogGrid');
+        const showSignupLink = document.getElementById('showSignup');
+        const googleSignInBtn = document.getElementById('googleSignInBtn');
+        const signOutBtn = document.getElementById('signOutBtn');
+        const closeSignInBtn = document.getElementById('closeSignInBtn');
+        const userProfile = document.getElementById('userProfile');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userEmail = document.getElementById('userEmail');
+
+        // Check authentication state
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in
+                console.log('User is signed in:', user);
+                hideSigninOverlay();
+                loadBlogPosts();
+                updateUserProfile(user);
+                localStorage.setItem('isSignedIn', 'true');
+            } else {
+                // User is signed out
+                console.log('User is signed out');
+                showSigninOverlay();
+                clearUserProfile();
+                localStorage.setItem('isSignedIn', 'false');
+            }
+        });
+
+        // Google Sign In
+        googleSignInBtn.addEventListener('click', () => {
+            console.log('Google sign in button clicked');
+            const provider = new firebase.auth.GoogleAuthProvider();
+            
+            // Add scopes if needed
+            provider.addScope('email');
+            provider.addScope('profile');
+            
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    console.log('Google sign in successful:', result.user);
+                    console.log('User email:', result.user.email);
+                    console.log('User display name:', result.user.displayName);
+                })
+                .catch((error) => {
+                    console.error('Google sign in error:', error);
+                    console.error('Error code:', error.code);
+                    console.error('Error message:', error.message);
+                    
+                    // More specific error messages
+                    let errorMessage = 'Google sign in failed. ';
+                    switch(error.code) {
+                        case 'auth/popup-closed-by-user':
+                            errorMessage += 'Sign-in popup was closed.';
+                            break;
+                        case 'auth/popup-blocked':
+                            errorMessage += 'Popup was blocked by browser. Please allow popups for this site.';
+                            break;
+                        case 'auth/unauthorized-domain':
+                            errorMessage += 'This domain is not authorized. Please contact support.';
+                            break;
+                        case 'auth/operation-not-allowed':
+                            errorMessage += 'Google sign-in is not enabled. Please contact support.';
+                            break;
+                        default:
+                            errorMessage += error.message;
+                    }
+                    alert(errorMessage);
+                });
+        });
+
+        // Sign Out
+        signOutBtn.addEventListener('click', () => {
+            auth.signOut()
+                .then(() => {
+                    console.log('User signed out successfully');
+                })
+                .catch((error) => {
+                    console.error('Sign out error:', error);
+                });
+        });
+
+        // Close Sign In Overlay
+        closeSignInBtn.addEventListener('click', () => {
+            hideSigninOverlay();
+        });
+
+        // Close overlay when clicking outside the modal
+        signinOverlay.addEventListener('click', (e) => {
+            if (e.target === signinOverlay) {
+                hideSigninOverlay();
+            }
+        });
+
+        // Update user profile display
+        function updateUserProfile(user) {
+            userProfile.style.display = 'flex';
+            userName.textContent = user.displayName || 'User';
+            userEmail.textContent = user.email;
+            userAvatar.src = user.photoURL || 'https://via.placeholder.com/50';
+        }
+
+        // Clear user profile display
+        function clearUserProfile() {
+            userProfile.style.display = 'none';
+            userName.textContent = 'User Name';
+            userEmail.textContent = 'user@example.com';
+            userAvatar.src = '';
+        }
+
+        // Show signin overlay
+        function showSigninOverlay() {
+            signinOverlay.classList.remove('hidden');
+        }
+
+        // Hide signin overlay
+        function hideSigninOverlay() {
+            signinOverlay.classList.add('hidden');
+        }
+
+        // Load blog posts
+        function loadBlogPosts() {
+            blogGrid.innerHTML = '';
+            
+            blogPosts.forEach(post => {
+                const blogCard = document.createElement('div');
+                blogCard.className = 'blog-card';
+                blogCard.innerHTML = `
+                    <div class="blog-image">
+                        <img src="${post.image}" alt="${post.title}">
+                    </div>
+                    <div class="blog-card-content">
+                        <h3>${post.title}</h3>
+                        <p>${post.excerpt}</p>
+                        <div class="blog-meta">
+                            <span class="blog-date">${post.date}</span>
+                            <a href="#" class="read-more">Read More</a>
+                        </div>
+                    </div>
+                `;
+                blogGrid.appendChild(blogCard);
+            });
+        }
+
+        // Handle email/password signin form submission
+        signinForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Firebase email/password authentication
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    console.log('Email sign in successful:', userCredential.user);
+                })
+                .catch((error) => {
+                    console.error('Email sign in error:', error);
+                    alert('Sign in failed. Please check your email and password.');
+                });
+        });
+
+        // Handle signup link click
+        showSignupLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Sign up functionality would be implemented here. For now, you can use Google sign in or create an account through Firebase console.');
+        });
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to blog cards
+            const blogCards = document.querySelectorAll('.blog-card');
+            blogCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html> 
