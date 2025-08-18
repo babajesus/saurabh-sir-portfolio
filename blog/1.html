@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Complete Tutorial of Git and GitHub (Basic to Advanced)</title>
+        <meta name="description" content="A practical, single-file tutorial on Git and GitHub: SCM types, workflows, live demo, merge/conflicts, stash, reset, revert, clean, tags, and a cheat sheet." />
+        <style>
+            :root { --bg:#0b0f14; --panel:#111827; --text:#e6edf3; --muted:#9fb3c8; --accent:#4ea1ff; --border:#223042; --code-bg:#0b1220; --code-border:#1b2740; --ok:#2ecc71; }
+            [data-theme="light"] { --bg:#ffffff; --panel:#f7f9fc; --text:#0b1220; --muted:#526581; --accent:#0969da; --border:#dde3ee; --code-bg:#0f1220; --code-border:#223; }
+            html { scroll-behavior:smooth; }
+            body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; line-height:1.65; }
+            header.site { position:sticky; top:0; z-index:10; background:rgba(10,15,20,.8); border-bottom:1px solid var(--border); backdrop-filter: blur(8px); }
+            [data-theme="light"] header.site { background: rgba(255,255,255,.85); }
+            .wrap { max-width:1100px; margin:0 auto; padding:14px 16px; }
+            .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+            .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:40px; }
+            .btn { border:1px solid var(--border); background:var(--panel); color:var(--text); padding:6px 10px; border-radius:8px; cursor:pointer; }
+            main.grid { display:grid; grid-template-columns: 270px 1fr; gap:18px; padding: 18px 16px 60px; }
+            @media (max-width: 960px) { main.grid { grid-template-columns: 1fr; } }
+            nav.toc { position:sticky; top:64px; align-self:start; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; }
+            nav.toc h3 { margin:6px 0 8px; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; }
+            nav.toc ul { list-style:none; padding:0; margin:0; }
+            nav.toc li { margin:4px 0; }
+            nav.toc li ul { margin-left:10px; border-left:1px dashed var(--border); padding-left:10px; }
+            nav.toc a { display:block; padding:6px 8px; border-radius:8px; color:var(--text); text-decoration:none; }
+            nav.toc a:hover { background: rgba(100,150,255,.08); }
+            article { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; }
+            h1 { font-size:28px; margin:8px 0; }
+            h2 { font-size:22px; margin:22px 0 10px; }
+            h3 { font-size:18px; margin:14px 0 6px; color:var(--muted); }
+            section { scroll-margin-top:80px; }
+            .meta { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+            .muted { color:var(--muted); }
+            .grid { display:grid; gap:12px; }
+            .grid-2 { grid-template-columns: 1fr 1fr; }
+            @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+            .card { border:1px solid var(--border); border-radius:10px; padding:12px; background: rgba(255,255,255,.02); }
+            .code { border:1px solid var(--code-border); background:var(--code-bg); border-radius:10px; overflow:hidden;  }
+            .code header { display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-bottom:1px solid var(--code-border); color:var(--muted); font-size:12px; }
+            pre { margin:0; padding:12px; overflow:auto; }
+            code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace; font-size:16px; color:#d6e7ff; }
+            .copy { border:1px solid var(--border); background:transparent; color:var(--text); padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px; }
+            .copy.copied { color:var(--ok); }
+            footer { text-align:center; margin-top:24px; color:var(--muted); font-size:13px; }
+            /* Center all images and enlarge paragraph text */
+            img { max-width:100%; height:auto; }
+            article img { display:block; margin:8px auto !important; border-radius:8px; }
+            p { font-size:18px; }
+        </style>
+    </head>
+    <body>
+        <header class="site">
+            <div class="wrap row">
+                <div class="brand">Git & GitHub: Basic to Advanced</div>
+                <button id="theme" class="btn">Theme</button>
+            </div>
+        </header>
+        <div class="wrap">
+            <main class="grid">
+                <nav class="toc" aria-label="Table of contents">
+                    <h3>Contents</h3>
+                    <ul>
+                        <li><a href="#intro">Introduction</a></li>
+                        <li><a href="#scm">What is Source Code Management?</a></li>
+                        <li><a href="#types">SCM Types</a>
+                            <ul>
+                                <li><a href="#centralized">Centralized</a></li>
+                                <li><a href="#distributed">Distributed</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="#git">What is Git?</a></li>
+                        <li><a href="#workflow">Workflow</a></li>
+                        <li><a href="#demo">Live Demo</a></li>
+                        <li><a href="#terms">Terminology</a></li>
+                        <li><a href="#merge">Merge & Conflicts</a></li>
+                        <li><a href="#stash">git stash</a></li>
+                        <li><a href="#reset-revert">reset vs revert</a></li>
+                        <li><a href="#clean-tags">clean & tags</a></li>
+                        <li><a href="#cheat">Cheat Sheet</a></li>
+                    </ul>
+                </nav>
+                <article>
+                    <div class="meta">
+                        <div>
+                            <strong>Shashwat</strong>
+                            <div class="muted">10 min read · Mar 16, 2024</div>
+                        </div>
+                        <button class="btn">Follow</button>
+                    </div>
+
+                    <h1 id="intro">Complete Tutorial of Git and GitHub for Basic to Advanced</h1>
+                    <p>Have you ever wondered how teams of computer programmers keep their projects organized and working smoothly? It’s all thanks to something called source code management. Let’s take a closer look at how it works and why it’s so important for building software.Press enter or click to view image in full size.</p>
+                    <img src="im1.webp" alt="Google Logo" >
+
+                    <section id="scm">
+                        <h2>What is Source Code Management?</h2>
+                        <p>Source code management is like a digital filing system for computer code. It helps developers work together on projects by keeping track of changes they make to the code. It saves different versions, lets people work on separate parts at the same time, and shows who did what and when. Popular tools include <strong>Git</strong>, which makes it easy to manage code changes and collaborate with others.</p>
+                    </section>
+
+                    <section id="types">
+                        <h2>Types of SCM</h2>
+                        <div class="grid grid-2">
+                            <div class="card" id="centralized">
+                                <h3>Centralized</h3>
+                                <p>A single central server stores the repository. Developers commit directly to it.</p>
+                                <h4>Benefits</h4>
+                                <ul>
+                                    <li>Simple access control</li>
+                                    <li>Single source of truth</li>
+                                </ul>
+                                <h4>Drawbacks</h4>
+                                <ul>
+                                    <li>Single point of failure</li>
+                                    <li>Requires stable internet</li>
+                                    <li>Branching/merging can be cumbersome</li>
+                                </ul>
+                                <img src="3.webp" alt="Centralized SCM diagram" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0;" />
+                            </div>
+                            <div class="card" id="distributed">
+                                <h3>Distributed</h3>
+                                <p>Each developer has a full copy of the repository and its history.</p>
+                                <h4>Benefits</h4>
+                                <ul>
+                                    <li>Work offline and sync later</li>
+                                    <li>Resilient (every clone is a backup)</li>
+                                    <li>Efficient collaboration across teams</li>
+                                </ul>
+                                <p class="muted">We’ll focus on Git (distributed) and GitHub for hosting.</p>
+                                <img src="4.webp" alt="Distributed SCM diagram" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0;" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="git">
+                        <h2>What is Git?</h2>
+                        <p>Git is a tool that helps developers keep track of changes they make to their code. It’s like a time machine for your projects, letting you see what you’ve done and work with others easily.</p>
+                        <div class="code" data-lang="bash">
+                            <header><span>bash</span><button class="copy">Copy</button></header>
+                            <pre><code>git --version
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main</code></pre>
+                        </div>
+                    </section>
+
+                    <section id="workflow">
+                        <h2>Git Workflow</h2>
+                        <ol>
+                            <li><strong>Working directory</strong>: edit files locally</li>
+                            <li><strong>Staging area</strong>: choose which changes to include</li>
+                            <li><strong>Commit</strong>: save a snapshot with a message</li>
+                            <li><strong>Push</strong>: upload commits to GitHub</li>
+                            <li><strong>Pull</strong>: bring remote changes to local</li>
+                        </ol>
+                        <div class="card">
+                            <img src="2.webp" alt="Git and GitHub workflow" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0;" />
+                            <h3>Workflow breakdown</h3>
+                            <ul>
+                                <li><strong>Local repository</strong>: Your project’s files are stored in a folder on your computer.</li>
+                                <li><strong>Working directory</strong>: This is where you actively make changes to your project’s files, inside your local repository.</li>
+                                <li><strong>Staging area</strong>: Here, you temporarily store changes you’ve made before saving them.</li>
+                                <li><strong>Commit</strong>: Saving a snapshot of your changes, along with a message describing what you did (Git uses SHA‑1 checksums to track changes).</li>
+                                <li><strong>Local repository (on hard disk)</strong>: All your commits are permanently stored on your computer.</li>
+                                <li><strong>GitHub repository</strong> (online storage of code): A copy of your local repository stored on GitHub’s servers.</li>
+                                <li><strong>Push</strong>: Sending your local commits to your GitHub repository.</li>
+                                <li><strong>Pull</strong>: Getting the latest changes from GitHub to your local repository, useful for collaboration.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section id="demo">
+                        <h2>Live Demo</h2>
+                        <ol>
+                            <li>Create a folder at your desired location (in my case I made demo folder).</li>
+                        </ol>
+                        <img src="5.webp" alt="Create demo folder" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0;" />
+                        <ol start="2">
+                            <li>Open this terminal inside VS code and in VS code terminal type git init.</li>
+                        </ol>
+                        <img src="6.webp" alt="VS Code terminal git init" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0;" />
+                        <ol start="3">
+                            <li>Now create a file (in my case I create demo.txt) and add in file something.</li>
+                        </ol>
+                        <img src="7.webp" alt="Create demo.txt and add content" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0;" />
+                        <ol start="4">
+                            <li>In terminal type git add . and check status by git status. Congratulations, you add your file in staging area.</li>
+                        </ol>
+                        <img src="8.webp" alt="VS Code terminal git init" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0;" />
+                        <ol start="5">
+                            <li>Open this terminal inside VS code and in VS code terminal type git init.</li>
+                        </ol>
+                        <div class="code" data-lang="bash">
+                            <header><span>bash</span><button class="copy">Copy</button></header>
+                            <pre><code>git commit -m "First commit"</code></pre>
+                        </div>
+                        <p>When you type this command and press enter, you will see the following screen :</p>
+                        <img src="10.webp" alt="VS Code terminal git init" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0;" />
+                        <p>This tell you please configure your name and email before committing.</p>
+                        <img src="9.webp" alt="VS Code terminal git init" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0;" />
+                        <p>Congratulations, you commit your first file, i.e. it save in you local repo.</p>
+                        <ol start="6">
+                            <li> Now if you want to upload on GitHub(Before this please create your account on GitHub and create there a new repository), and in terminal type below code :</li>
+                        </ol>
+                        <div class="code" data-lang="bash">
+                            <header><span>bash</span><button class="copy">Copy</button></header>
+                            <pre><code>git remote add origin https://github.com/sachin0612/demo.git 
+git branch -M main
+git push -u origin main</code></pre>
+                        </div>
+                        <p>Congratulations, your files are reaching at GitHub.</p>
+                    </section>
+
+                    <section id="terms">
+                        <h2>Important Terminology</h2>
+                        <div class="grid grid-2">
+                            <div class="card">
+                                <h3><code>git log</code></h3>
+                                <p>Shows commit history with messages, authors, and time.</p>
+                                <div class="code" data-lang="bash">
+                                    <header><span>bash</span><button class="copy">Copy</button></header>
+                                    <pre><code>git log --oneline --graph --decorate --all</code></pre>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3><code>git show</code></h3>
+                                <p>Shows details of a commit, including diffs.</p>
+                                <div class="code" data-lang="bash">
+                                    <header><span>bash</span><button class="copy">Copy</button></header>
+                                    <pre><code>git show HEAD~1
+git show &lt;sha&gt; -- path/to/file</code></pre>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3><code>.gitignore</code></h3>
+                                <p>Specifies files Git should ignore.</p>
+                                <div class="code" data-lang="bash">
+                                    <header><span>gitignore</span><button class="copy">Copy</button></header>
+                                    <pre><code># .gitignore
+node_modules/
+dist/
+.DS_Store
+*.log</code></pre>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3><code>git branch</code></h3>
+                                <p>Work on features without affecting <code>main</code>.</p>
+                                <div class="code" data-lang="bash">
+                                    <header><span>bash</span><button class="copy">Copy</button></header>
+                                    <pre><code>git branch
+git switch -c feature/x
+git switch main</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="merge">
+                        <h2>Merge & Conflicts</h2>
+                        <p>Create a branch, commit changes, push, and open a Pull Request. Merge back to <code>main</code> after review.</p>
+                        <div class="code" data-lang="bash">
+                            <header><span>bash</span><button class="copy">Copy</button></header>
+                            <pre><code>git switch -c feature/auth
+# work, commit, push, open PR
+git switch main
+git merge feature/auth</code></pre>
+                        </div>
+                        <h3>Resolve conflicts</h3>
+                        <div class="code" data-lang="bash">
+                            <header><span>bash</span><button class="copy">Copy</button></header>
+                            <pre><code># fix files, then
+git add &lt;file&gt;
+git commit
+git merge --abort   # if you must abort</code></pre>
+                        </div>
+                    </section>
+
+                    <section id="stash">
+                        <h2>git stash</h2>
+                        <p>Temporarily store uncommitted changes and come back later.</p>
+                        <div class="code" data-lang="bash">
+                            <header><span>bash</span><button class="copy">Copy</button></header>
+                            <pre><code>git stash
+git stash list
+git stash show -p stash@{0}
+git stash apply stash@{0}
+git stash pop
+git stash clear</code></pre>
+                        </div>
+                    </section>
+
+                    <section id="reset-revert">
+                        <h2>git reset vs git revert</h2>
+                        <div class="grid grid-2">
+                            <div class="card">
+                                <h3>reset</h3>
+                                <div class="code" data-lang="bash">
+                                    <header><span>bash</span><button class="copy">Copy</button></header>
+                                    <pre><code>git reset &lt;file&gt;  # unstage
+git reset .       # unstage all
+git reset --soft HEAD~1
+git reset --hard HEAD~1</code></pre>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3>revert</h3>
+                                <div class="code" data-lang="bash">
+                                    <header><span>bash</span><button class="copy">Copy</button></header>
+                                    <pre><code>git revert &lt;commit-id&gt;</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="clean-tags">
+                        <h2>Removing Untracked Files & Tags</h2>
+                        <div class="grid grid-2">
+                            <div class="card">
+                                <h3>Clean</h3>
+                                <div class="code" data-lang="bash">
+                                    <header><span>bash</span><button class="copy">Copy</button></header>
+                                    <pre><code>git clean -n   # preview
+git clean -f   # delete</code></pre>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3>Tags</h3>
+                                <div class="code" data-lang="bash">
+                                    <header><span>bash</span><button class="copy">Copy</button></header>
+                                    <pre><code>git tag -a &lt;tag&gt; -m "message" &lt;commit-id&gt;
+git tag
+git show &lt;tag&gt;
+git tag -d &lt;tag&gt;</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="cheat">
+                        <h2>Cheat Sheet</h2>
+                        <div class="code" data-lang="bash">
+                            <header><span>bash</span><button class="copy">Copy</button></header>
+                            <pre><code># status / stage / commit
+git status; git add .; git commit -m "msg"
+
+# branches
+git switch -c feat; git switch main; git merge feat
+
+# sync
+git fetch; git pull --rebase; git push
+
+# undo
+git revert &lt;sha&gt;; git reset --soft HEAD~1; git reflog</code></pre>
+                        </div>
+                    </section>
+
+                    <footer>© 2025 Git & GitHub Tutorial • HTML, CSS, JS only</footer>
+                </article>
+            </main>
+        </div>
+        <script>
+            (function(){
+                const root = document.documentElement;
+                const pref = localStorage.getItem('theme');
+                root.setAttribute('data-theme', pref || 'dark');
+                document.getElementById('theme')?.addEventListener('click', () => {
+                    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    root.setAttribute('data-theme', next); localStorage.setItem('theme', next);
+                });
+                document.querySelectorAll('.code .copy').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const pre = btn.closest('.code').querySelector('pre');
+                        const text = pre.innerText.replace(/^[\n]+|[\n]+$/g, '');
+                        try { await navigator.clipboard.writeText(text); btn.classList.add('copied'); btn.textContent='Copied'; setTimeout(()=>{btn.classList.remove('copied'); btn.textContent='Copy';},1200);} catch(e){}
+                    });
+                });
+            })();
+        </script>
+    </body>
+</html>
+
+
